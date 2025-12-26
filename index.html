@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfolio | Dark Orbit</title>
+  <meta name="description" content="Dark temalı interaktiv portfolio: Sidebar naviqasiya, starfield fon, skill ring-lər, case study modal, Ctrl+K." />
+
+  <style>
+    /* =========================
+       0) QUICK EDIT (öz məlumatların)
+    ========================== */
+    :root{
+      --bg0:#070a10;
+      --bg1:#0a1020;
+      --card: rgba(255,255,255,.06);
+      --stroke: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+
+      /* Accent palet (tam fərqli vibe) */
+      --p1:#ff4fd8; /* pink */
+      --p2:#7c5cff; /* violet */
+      --p3:#27f5c9; /* mint */
+
+      --r: 18px;
+      --shadow: 0 22px 70px rgba(0,0,0,.55);
+      --max: 1180px;
+
+      --sidebar: 290px;
+    }
+
+    /* =========================
+       1) Base
+    ========================== */
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 900px at 80% 15%, rgba(255,79,216,.10), transparent 55%),
+        radial-gradient(1000px 800px at 10% 80%, rgba(39,245,201,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{
+      width:min(var(--max), 100%);
+      margin:0 auto;
+      padding: 22px;
+    }
+    .sr{position:absolute;left:-9999px}
+
+    /* Canvas background */
+    #stars{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      z-index:-3;
+      opacity:.9;
+      pointer-events:none;
+    }
+    /* soft grain overlay */
+    .grain{
+      position:fixed; inset:0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      opacity:.35;
+      z-index:-2;
+      pointer-events:none;
+    }
+
+    /* =========================
+       2) Layout: sidebar + content
+    ========================== */
+    .layout{
+      display:grid;
+      grid-template-columns: var(--sidebar) 1fr;
+      gap: 16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      :root{ --sidebar: 1fr; }
+      .layout{ grid-template-columns: 1fr; }
+    }
+
+    .sidebar{
+      position:sticky;
+      top: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: calc(var(--r) + 6px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    @media (max-width: 980px){
+      .sidebar{position:relative; top:0}
+    }
+
+    .side-top{
+      padding: 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .avatar{
+      width:46px;height:46px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,79,216,.55), transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(39,245,201,.45), transparent 55%),
+        rgba(255,255,255,.06);
+      box-shadow: 0 0 28px rgba(255,79,216,.18);
+    }
+    .who b{display:block; font-size:15px; letter-spacing:.2px}
+    .who span{display:block; font-size:12.8px; color:var(--muted); margin-top:2px}
+
+    .side-actions{
+      padding: 14px 18px 18px;
+      display:grid;
+      gap:10px;
+    }
+
+    .btn{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.07)}
+    .btn.primary{
+      border-color: rgba(255,79,216,.30);
+      background: linear-gradient(135deg, rgba(255,79,216,.22), rgba(124,92,255,.16));
+      box-shadow: 0 0 34px rgba(255,79,216,.16);
+    }
+    .btn small{color:var(--muted)}
+    .kbd{
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.72);
+    }
+
+    .nav{
+      padding: 8px 10px 14px;
+      display:grid;
+      gap:8px;
+    }
+    .nav a{
+      text-decoration:none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: rgba(255,255,255,.74);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: .18s ease;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .nav a:hover{
+      background: rgba(255,255,255,.05);
+      border-color: rgba(255,255,255,.08);
+      color: var(--text);
+    }
+    .nav a.active{
+      background: linear-gradient(135deg, rgba(39,245,201,.12), rgba(124,92,255,.12));
+      border-color: rgba(39,245,201,.22);
+      color: var(--text);
+    }
+
+    .side-foot{
+      padding: 14px 18px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: 12.8px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    /* =========================
+       3) Content Panels
+    ========================== */
+    .content{
+      display:grid;
+      gap: 16px;
+    }
+    .panel{
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: calc(var(--r) + 8px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(520px 260px at var(--mx,50%) var(--my,0%), rgba(255,79,216,.18), transparent 60%),
+        radial-gradient(420px 220px at calc(var(--mx,50%) + 12%) calc(var(--my,0%) + 10%), rgba(39,245,201,.14), transparent 60%);
+      opacity:0;
+      transition: opacity .22s ease;
+      pointer-events:none;
+    }
+    .panel:hover::before{opacity:1}
+
+    .panel-h{
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .panel-h h2{
+      margin:0;
+      font-size: 16px;
+      letter-spacing:.2px;
+    }
+    .panel-h p{
+      margin:0;
+      color:var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      max-width: 70ch;
+    }
+    .panel-b{padding: 18px}
+
+    /* Hero (tam fərqli struktura) */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){ .hero{grid-template-columns:1fr} }
+
+    .headline{
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.08;
+      margin:0 0 10px;
+      letter-spacing:-.6px;
+    }
+    .grad{
+      background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(255,255,255,.78), rgba(255,255,255,.92));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+    }
+    .lead{
+      margin:0 0 16px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.75;
+      max-width: 68ch;
+    }
+
+    .hero-left{
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+    }
+    .hero-badges{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.72);
+      font-size: 12.5px;
+    }
+    .badge i{
+      width:8px;height:8px;border-radius:50%;
+      background: linear-gradient(135deg, var(--p1), var(--p3));
+      box-shadow: 0 0 18px rgba(39,245,201,.22);
+    }
+
+    .hero-cta{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .chipbtn{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      cursor:pointer;
+      transition:.18s ease;
+      user-select:none;
+      text-decoration:none;
+    }
+    .chipbtn:hover{transform: translateY(-1px); background: rgba(255,255,255,.07)}
+    .chipbtn.primary{
+      border-color: rgba(39,245,201,.26);
+      background: linear-gradient(135deg, rgba(39,245,201,.14), rgba(124,92,255,.12));
+    }
+
+    /* Right hero: “Orbit” stats */
+    .hero-right{
+      padding: 18px;
+      display:grid;
+      gap: 12px;
+      place-content:stretch;
+    }
+    .orbit{
+      border-radius: calc(var(--r) + 6px);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .orbit::after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: conic-gradient(from 180deg,
+        rgba(255,79,216,.0),
+        rgba(255,79,216,.18),
+        rgba(124,92,255,.16),
+        rgba(39,245,201,.14),
+        rgba(255,79,216,.0)
+      );
+      filter: blur(18px);
+      opacity:.85;
+      animation: spin 8s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes spin{to{transform: rotate(360deg)}}
+    .orbit .inner{
+      position:relative;
+      z-index:1;
+      display:grid;
+      gap: 10px;
+    }
+    .stat{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .stat b{font-size: 13.5px}
+    .stat span{font-size: 12.8px; color: var(--muted)}
+
+    /* =========================
+       4) Skills rings (circular)
+    ========================== */
+    .rings{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 980px){ .rings{grid-template-columns: repeat(2, 1fr)} }
+    @media (max-width: 520px){ .rings{grid-template-columns: 1fr} }
+
+    .ring{
+      padding: 14px;
+      border-radius: calc(var(--r) + 6px);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .ring svg{flex:0 0 auto}
+    .ring b{display:block; font-size: 13.8px}
+    .ring small{display:block; margin-top:2px; color:var(--muted); line-height:1.55}
+
+    /* =========================
+       5) Timeline (About)
+    ========================== */
+    .timeline{
+      display:grid;
+      gap: 12px;
+    }
+    .titem{
+      display:grid;
+      grid-template-columns: 90px 1fr;
+      gap: 12px;
+      align-items:start;
+      padding: 12px 12px;
+      border-radius: calc(var(--r) + 4px);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .titem .year{
+      color: rgba(255,255,255,.78);
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      width:fit-content;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+    }
+    .titem p{margin:0; color:var(--muted); font-size: 13.5px; line-height:1.7}
+    .titem b{display:block; margin-bottom:4px}
+
+    /* =========================
+       6) Case cards (Work)
+    ========================== */
+    .cases{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 980px){ .cases{grid-template-columns: 1fr 1fr} }
+    @media (max-width: 640px){ .cases{grid-template-columns: 1fr} }
+
+    .case{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: calc(var(--r) + 6px);
+      padding: 14px;
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease;
+      position:relative;
+      overflow:hidden;
+      min-height: 132px;
+    }
+    .case:hover{transform: translateY(-2px); background: rgba(255,255,255,.06)}
+    .case .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      margin-bottom: 10px;
+    }
+    .pilltag{
+      font-size: 12px;
+      color: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      padding: 6px 9px;
+      border-radius: 999px;
+      width:fit-content;
+    }
+    .case b{display:block; font-size: 14px; margin-bottom: 6px}
+    .case p{margin:0; color:var(--muted); font-size: 13.5px; line-height:1.65}
+    .spark{
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 20% 30%, rgba(255,79,216,.20), transparent 45%),
+                  radial-gradient(circle at 70% 70%, rgba(39,245,201,.16), transparent 45%);
+      filter: blur(20px);
+      opacity:.35;
+      pointer-events:none;
+      transform: rotate(12deg);
+    }
+
+    /* =========================
+       7) Contact
+    ========================== */
+    .contact{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 12px;
+    }
+    @media (max-width: 980px){ .contact{grid-template-columns: 1fr} }
+
+    .form{
+      display:grid;
+      gap: 10px;
+    }
+    label{font-size: 12.8px; color: rgba(255,255,255,.72)}
+    input, textarea{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+      transition:.18s ease;
+    }
+    textarea{min-height:120px; resize:vertical}
+    input:focus, textarea:focus{
+      border-color: rgba(39,245,201,.30);
+      box-shadow: 0 0 0 4px rgba(39,245,201,.10);
+    }
+
+    .contact-card{
+      border-radius: calc(var(--r) + 6px);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      padding: 14px;
+      height:100%;
+    }
+    .links{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .alink{
+      text-decoration:none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.76);
+      transition:.18s ease;
+    }
+    .alink:hover{transform: translateY(-1px); color: var(--text); background: rgba(255,255,255,.06)}
+
+    /* =========================
+       8) Toast + Modal + Command palette
+    ========================== */
+    .toast{
+      position:fixed;
+      right: 16px;
+      bottom: 16px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,32,.72);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      opacity:0;
+      transform: translateY(10px);
+      pointer-events:none;
+      transition:.22s ease;
+      z-index:100;
+      max-width: 320px;
+    }
+    .toast.show{opacity:1; transform: translateY(0)}
+
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.58);
+      backdrop-filter: blur(10px);
+      display:none;
+      place-items:center;
+      z-index:120;
+      padding: 18px;
+    }
+    .overlay.show{display:grid}
+
+    .modal{
+      width:min(820px, 100%);
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal-h{
+      padding: 14px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .modal-h b{font-size: 14.5px}
+    .x{
+      width:42px;height:42px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      cursor:pointer;
+      color: var(--text);
+    }
+    .modal-b{padding: 16px}
+    .modal-b p{color: var(--muted); line-height:1.75; margin: 8px 0 0}
+
+    /* Command palette */
+    .cp{
+      width:min(680px, 100%);
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(10,16,32,.82);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cp-top{
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .cp-top input{
+      flex:1;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+    }
+    .cp-list{
+      max-height: 320px;
+      overflow:auto;
+      padding: 10px;
+      display:grid;
+      gap:8px;
+    }
+    .cp-item{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .cp-item:hover{background: rgba(255,255,255,.06)}
+    .cp-item small{color: var(--muted)}
+
+    /* Reveal */
+    .reveal{opacity:0; transform: translateY(10px); transition: .7s ease}
+    .reveal.show{opacity:1; transform: translateY(0)}
+  </style>
+</head>
+
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="side-top">
+          <div class="avatar" aria-hidden="true"></div>
+          <div class="who">
+            <!-- EDIT: ad / title -->
+            <b>Piriyev Elmar</b>
+            <span>Veb Dizayner • Qrafik Dizayner</span>
+          </div>
+        </div>
+
+        <div class="side-actions">
+          <button class="btn primary" id="openCmd" type="button">
+            <span>⚡ Sürətli Keçid</span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+
+          <button class="btn" id="copyEmail" type="button">
+            <span>📋 Emaili kopyala</span>
+            <!-- EDIT: email -->
+            <small id="emailText">example@email.com</small>
+          </button>
+
+          <button class="btn" id="toggleAccent" type="button">
+            <span>🎛 Accent dəyiş</span>
+            <small>Palet</small>
+          </button>
+        </div>
+
+        <nav class="nav" aria-label="Səhifə bölmələri">
+          <a href="#intro" class="active"><span>Giriş</span><span>↵</span></a>
+          <a href="#about"><span>Haqqımda</span><span>↵</span></a>
+          <a href="#skills"><span>Bacarıqlar</span><span>↵</span></a>
+          <a href="#work"><span>İşlər</span><span>↵</span></a>
+          <a href="#contact"><span>Əlaqə</span><span>↵</span></a>
+        </nav>
+
+        <div class="side-foot">
+          <span>© <span id="year"></span></span>
+          <span class="muted">Dark Orbit</span>
+        </div>
+      </aside>
+
+      <!-- CONTENT -->
+      <div class="content">
+        <!-- INTRO -->
+        <section id="intro" class="panel reveal">
+          <div class="panel-h">
+            <div>
+              <h2>Giriş</h2>
+              <p>Bu dizayn əvvəlkindən fərqli olaraq sidebar + panel strukturdadır, starfield fon və Ctrl+K ilə sürətli keçid var.</p>
+            </div>
+          </div>
+
+          <div class="panel-b hero">
+            <div class="hero-left">
+              <div class="hero-badges">
+                <span class="badge"><i></i> Dark UI</span>
+                <span class="badge"><i></i> Interaktiv</span>
+                <span class="badge"><i></i> Harmoniya</span>
+              </div>
+
+              <!-- EDIT: başlıq + təsvir -->
+              <h1 class="headline grad">Mən premium görünən UI və güclü vizual identika hazırlayıram.</h1>
+              <p class="lead">
+                Fokusum <b>Veb Dizayn</b>, <b>UI/UX</b> və <b>Qrafik Dizayn</b>-dır.
+                Məqsədim: istifadəçiyə “smooth” hiss verən, balanslı rənglərə sahib, yadda qalan dizaynlar yaratmaq.
+              </p>
+
+              <div class="hero-cta">
+                <a class="chipbtn primary" href="#work">🧩 İşlərə bax</a>
+                <a class="chipbtn" href="#contact">✉️ Əlaqə</a>
+                <button class="chipbtn" type="button" id="scrollDown">⬇️ Aşağı</button>
+              </div>
+
+              <div style="color:var(--muted); font-size:13px;">
+                <!-- EDIT: location -->
+                Bakı, Azərbaycan • <span id="statusDot">●</span> Açıq iş təkliflərinə
+              </div>
+            </div>
+
+            <div class="hero-right">
+              <div class="orbit">
+                <div class="inner">
+                  <!-- EDIT: kiçik “stat” məlumatlar -->
+                  <div class="stat"><b>Stil</b><span>Minimal + Neon soft</span></div>
+                  <div class="stat"><b>İş tempi</b><span>Tez prototiplər</span></div>
+                  <div class="stat"><b>Fokus</b><span>UI hissiyat + brend</span></div>
+                </div>
+              </div>
+
+              <div class="orbit" style="background: rgba(255,255,255,.03);">
+                <div class="inner">
+                  <div class="stat"><b>Şablon</b><span>Single HTML</span></div>
+                  <div class="stat"><b>Feature</b><span>Ctrl+K palette</span></div>
+                  <div class="stat"><b>UX</b><span>Active section highlight</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="panel reveal">
+          <div class="panel-h">
+            <div>
+              <h2>Haqqımda</h2>
+              <p>Qısa timeline formatında — əvvəlkindən tam fərqli təqdimat.</p>
+            </div>
+          </div>
+
+          <div class="panel-b">
+            <div class="timeline">
+              <!-- EDIT: timeline mətnləri -->
+              <div class="titem">
+                <div class="year">İndi</div>
+                <div>
+                  <b>Veb & Qrafik dizayn</b>
+                  <p>Dark tema, kompozisiya, UI komponentlər və brend üslubu üzərində işləyirəm. Məqsədim “premium” hiss yaradan interface yaratmaqdır.</p>
+                </div>
+              </div>
+
+              <div class="titem">
+                <div class="year">Hədəf</div>
+                <div>
+                  <b>Portfolionu gücləndirmək</b>
+                  <p>Case study-lər, mockup-lar, “before/after” nümunələr və real iş axını göstərmək.</p>
+                </div>
+              </div>
+
+              <div class="titem">
+                <div class="year">Üslub</div>
+                <div>
+                  <b>Harmoniya + Mikro-interaksiyalar</b>
+                  <p>Rəng balansı, düzgün boşluq (spacing), yumşaq animasiyalar və minimal elementlərlə “clean” görünüş.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section id="skills" class="panel reveal">
+          <div class="panel-h">
+            <div>
+              <h2>Texniki Bacarıqlar</h2>
+              <p>Bu hissə ring (circular) göstəricilərlədir — əvvəlkindən tam fərqli.</p>
+            </div>
+          </div>
+
+          <div class="panel-b">
+            <div class="rings" id="rings">
+              <!-- data-p (0-100) -->
+              <div class="ring" data-p="86">
+                <svg width="54" height="54" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,.10)" stroke-width="4" fill="none"></circle>
+                  <circle class="prog" cx="22" cy="22" r="18" stroke="url(#g1)" stroke-width="4" fill="none"
+                          stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"></circle>
+                  <defs>
+                    <linearGradient id="g1" x1="0" y1="0" x2="44" y2="44">
+                      <stop offset="0" stop-color="var(--p1)"></stop>
+                      <stop offset="1" stop-color="var(--p3)"></stop>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div>
+                  <b>HTML • Struktur</b>
+                  <small>Semantik, təmiz markup</small>
+                </div>
+              </div>
+
+              <div class="ring" data-p="82">
+                <svg width="54" height="54" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,.10)" stroke-width="4" fill="none"></circle>
+                  <circle class="prog" cx="22" cy="22" r="18" stroke="url(#g2)" stroke-width="4" fill="none"
+                          stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"></circle>
+                  <defs>
+                    <linearGradient id="g2" x1="0" y1="0" x2="44" y2="44">
+                      <stop offset="0" stop-color="var(--p2)"></stop>
+                      <stop offset="1" stop-color="var(--p3)"></stop>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div>
+                  <b>CSS • Layout</b>
+                  <small>Grid/Flex, responsive</small>
+                </div>
+              </div>
+
+              <div class="ring" data-p="70">
+                <svg width="54" height="54" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,.10)" stroke-width="4" fill="none"></circle>
+                  <circle class="prog" cx="22" cy="22" r="18" stroke="url(#g3)" stroke-width="4" fill="none"
+                          stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"></circle>
+                  <defs>
+                    <linearGradient id="g3" x1="0" y1="0" x2="44" y2="44">
+                      <stop offset="0" stop-color="var(--p1)"></stop>
+                      <stop offset="1" stop-color="var(--p2)"></stop>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div>
+                  <b>JavaScript • UI</b>
+                  <small>DOM, mikro-interaksiyalar</small>
+                </div>
+              </div>
+
+              <div class="ring" data-p="78">
+                <svg width="54" height="54" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,.10)" stroke-width="4" fill="none"></circle>
+                  <circle class="prog" cx="22" cy="22" r="18" stroke="url(#g4)" stroke-width="4" fill="none"
+                          stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"></circle>
+                  <defs>
+                    <linearGradient id="g4" x1="0" y1="0" x2="44" y2="44">
+                      <stop offset="0" stop-color="var(--p3)"></stop>
+                      <stop offset="1" stop-color="var(--p2)"></stop>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div>
+                  <b>Qrafik Dizayn</b>
+                  <small>Kompozisiya, rəng harmoniya</small>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px; color:var(--muted); font-size:13px; line-height:1.7;">
+              İstəsən ring-lərin sayını artırıb: <b>Figma</b>, <b>Photoshop</b>, <b>Illustrator</b>, <b>Logo design</b> kimi əlavə edərəm.
+            </div>
+          </div>
+        </section>
+
+        <!-- WORK -->
+        <section id="work" class="panel reveal">
+          <div class="panel-h">
+            <div>
+              <h2>İşlər / Case Study</h2>
+              <p>Kartın üzərinə kliklə — modal açılıb detal göstərir (server lazım deyil).</p>
+            </div>
+          </div>
+
+          <div class="panel-b">
+            <div class="cases" id="cases">
+              <div class="case" data-title="Dark Landing Page" data-desc="Dark landing page dizaynı: hero, feature blokları, CTA və responsive layout. İstəsən bu case üçün mockup şəkilləri və real link də əlavə edərik." data-tags="Web,UI">
+                <div class="spark"></div>
+                <div class="top">
+                  <span class="pilltag">Web • UI</span>
+                  <span class="pilltag">Open</span>
+                </div>
+                <b>Dark Landing Page</b>
+                <p>Premium hiss, smooth animasiya, responsive grid.</p>
+              </div>
+
+              <div class="case" data-title="Logo & Brand Kit" data-desc="Logo + brand kit: rəng paleti, font seçimi, sosial media şablonları. Məqsəd: brendin tanınması və vizual sabitlik." data-tags="Brand,Graphic">
+                <div class="spark"></div>
+                <div class="top">
+                  <span class="pilltag">Brand • Graphic</span>
+                  <span class="pilltag">Open</span>
+                </div>
+                <b>Logo & Brand Kit</b>
+                <p>Monogram, minimal logo, guideline set.</p>
+              </div>
+
+              <div class="case" data-title="UI Components Pack" data-desc="Komponent paketi: button, input, card, modal, nav. İstəsən Figma component library kimi də verə bilərik." data-tags="UI,Tools">
+                <div class="spark"></div>
+                <div class="top">
+                  <span class="pilltag">UI • Tools</span>
+                  <span class="pilltag">Open</span>
+                </div>
+                <b>UI Components Pack</b>
+                <p>Reusable komponentlər, consistent spacing.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="panel reveal">
+          <div class="panel-h">
+            <div>
+              <h2>Əlaqə</h2>
+              <p>Formu doldur → “Mail göndər” mailto ilə açılacaq. (Tam fərqli form dizaynı)</p>
+            </div>
+          </div>
+
+          <div class="panel-b contact">
+            <div class="contact-card">
+              <form class="form" onsubmit="return false;">
+                <div>
+                  <label for="nm">Ad</label>
+                  <input id="nm" placeholder="Adın..." autocomplete="name"/>
+                </div>
+                <div>
+                  <label for="sb">Mövzu</label>
+                  <input id="sb" placeholder="Məs: Portfolio üçün təklif"/>
+                </div>
+                <div>
+                  <label for="ms">Mesaj</label>
+                  <textarea id="ms" placeholder="Mesajın..."></textarea>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="chipbtn primary" type="button" id="sendMail">📨 Mail göndər</button>
+                  <button class="chipbtn" type="button" id="copyPage">🔗 Linki kopyala</button>
+                </div>
+
+                <div style="color:var(--muted); font-size:13px; line-height:1.7;">
+                  Email: <span id="emailInline">example@email.com</span>
+                </div>
+              </form>
+            </div>
+
+            <div class="contact-card">
+              <b style="font-size:14.5px;">Linklər</b>
+              <div style="color:var(--muted); font-size:13px; margin-top:6px; line-height:1.7;">
+                Buradakı linkləri öz hesablarınla dəyiş.
+              </div>
+              <div class="links">
+                <a class="alink" href="#" target="_blank" rel="noopener">GitHub</a>
+                <a class="alink" href="#" target="_blank" rel="noopener">Behance</a>
+                <a class="alink" href="#" target="_blank" rel="noopener">Instagram</a>
+                <a class="alink" href="#" target="_blank" rel="noopener">LinkedIn</a>
+              </div>
+
+              <div style="margin-top:12px; padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,.10); background: rgba(0,0,0,.18);">
+                <b style="font-size:13.5px;">Qısa qeyd</b>
+                <div style="color:var(--muted); font-size:13px; margin-top:6px; line-height:1.7;">
+                  İstəsən bu sayta “real layihələr” üçün şəkil qalereyası və filter sistemini də əlavə edə bilərəm.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Hazır ✅</div>
+
+  <!-- Modal overlay -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Modal">
+    <div class="modal" id="modal">
+      <div class="modal-h">
+        <b id="mTitle">Case</b>
+        <button class="x" id="mClose" aria-label="Bağla">✕</button>
+      </div>
+      <div class="modal-b">
+        <div id="mTags" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        <p id="mDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command palette overlay -->
+  <div class="overlay" id="cpOverlay" role="dialog" aria-modal="true" aria-label="Sürətli Keçid">
+    <div class="cp" id="cp">
+      <div class="cp-top">
+        <span class="kbd">Ctrl K</span>
+        <input id="cpInput" placeholder="Bölmə axtar... (məs: bacarıq, əlaqə)" />
+        <button class="x" id="cpClose" aria-label="Bağla">✕</button>
+      </div>
+      <div class="cp-list" id="cpList"></div>
+    </div>
+  </div>
+
+  <script>
+    // ========== Helpers
+    const $ = (s, p=document) => p.querySelector(s);
+    const $$ = (s, p=document) => [...p.querySelectorAll(s)];
+
+    const toast = (msg) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(()=>t.classList.remove("show"), 2000);
+    };
+
+    // Year
+    $("#year").textContent = new Date().getFullYear();
+
+    // Status dot pulse
+    const dot = $("#statusDot");
+    let on = true;
+    setInterval(()=>{ on=!on; dot.style.opacity = on ? "1" : ".35"; }, 650);
+
+    // Panel hover glow tracking
+    $$(".panel").forEach(p=>{
+      p.addEventListener("mousemove", (e)=>{
+        const r = p.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 100;
+        const y = ((e.clientY - r.top) / r.height) * 100;
+        p.style.setProperty("--mx", x + "%");
+        p.style.setProperty("--my", y + "%");
+      });
+    });
+
+    // Reveal on view
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add("show");
+          io.unobserve(en.target);
+        }
+      });
+    }, {threshold: .12});
+    $$(".reveal").forEach(el=>io.observe(el));
+
+    // Active nav highlighting
+    const sections = ["intro","about","skills","work","contact"].map(id=>$("#"+id));
+    const navLinks = $$(".nav a");
+    const sio = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting) return;
+        const id = en.target.id;
+        navLinks.forEach(a=>a.classList.toggle("active", a.getAttribute("href")==="#"+id));
+      });
+    }, {threshold: .35});
+    sections.forEach(s=>s && sio.observe(s));
+
+    // Scroll down button
+    $("#scrollDown").addEventListener("click", ()=> $("#about").scrollIntoView({behavior:"smooth"}));
+
+    // ========== Accent switcher (paletləri dəyişir)
+    const palettes = [
+      {p1:"#ff4fd8", p2:"#7c5cff", p3:"#27f5c9"},
+      {p1:"#ffb800", p2:"#ff4d6d", p3:"#4dd2ff"},
+      {p1:"#7c3aed", p2:"#06b6d4", p3:"#22c55e"},
+      {p1:"#ff7a18", p2:"#af002d", p3:"#319197"},
+    ];
+    let pi = 0;
+    $("#toggleAccent").addEventListener("click", ()=>{
+      pi = (pi+1) % palettes.length;
+      const p = palettes[pi];
+      document.documentElement.style.setProperty("--p1", p.p1);
+      document.documentElement.style.setProperty("--p2", p.p2);
+      document.documentElement.style.setProperty("--p3", p.p3);
+      toast("Accent palet dəyişdi 🎛");
+      // ring gradients will update automatically (CSS vars).
+    });
+
+    // ========== Copy email + mailto
+    const email = $("#emailText").textContent.trim();
+    $("#emailInline").textContent = email;
+
+    $("#copyEmail").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(email);
+        toast("Email kopyalandı ✅");
+      }catch{
+        toast("Kopyalama alınmadı ❗");
+      }
+    });
+
+    $("#copyPage").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(location.href);
+        toast("Link kopyalandı ✅");
+      }catch{
+        toast("Kopyalama alınmadı ❗");
+      }
+    });
+
+    $("#sendMail").addEventListener("click", ()=>{
+      const name = ($("#nm").value || "").trim();
+      const subject = ($("#sb").value || "Portfolio mesajı").trim();
+      const msg = ($("#ms").value || "").trim();
+
+      const fullSubject = encodeURIComponent(subject);
+      const body = encodeURIComponent(
+        `Ad: ${name || "-"}\n\nMesaj:\n${msg || "-"}\n\n---\nPortfolio saytından göndərildi.`
+      );
+      location.href = `mailto:${email}?subject=${fullSubject}&body=${body}`;
+      toast("Mail açıldı 📨");
+    });
+
+    // ========== Skill rings animate on view
+    function setRing(el, p){
+      const circle = el.querySelector(".prog");
+      if(!circle) return;
+      const C = 113.1; // circumference (2πr, r=18)
+      const off = C - (C * (p/100));
+      circle.style.strokeDashoffset = off.toFixed(1);
+    }
+    const ringIO = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting) return;
+        const el = en.target;
+        const p = Number(el.getAttribute("data-p") || "60");
+        setRing(el, p);
+        ringIO.unobserve(el);
+      });
+    }, {threshold:.35});
+    $$(".ring").forEach(r=>ringIO.observe(r));
+
+    // ========== Case modal
+    const overlay = $("#overlay");
+    const mTitle = $("#mTitle");
+    const mDesc  = $("#mDesc");
+    const mTags  = $("#mTags");
+
+    function openModal({title, desc, tags}){
+      mTitle.textContent = title || "Case";
+      mDesc.textContent = desc || "";
+      mTags.innerHTML = "";
+      (tags||[]).forEach(t=>{
+        const s = document.createElement("span");
+        s.className = "pilltag";
+        s.textContent = t;
+        mTags.appendChild(s);
+      });
+      overlay.classList.add("show");
+      toast("Case açıldı ✨");
+    }
+    function closeModal(){ overlay.classList.remove("show"); }
+
+    $$("#cases .case").forEach(card=>{
+      card.addEventListener("click", ()=>{
+        const title = card.getAttribute("data-title");
+        const desc  = card.getAttribute("data-desc");
+        const tags  = (card.getAttribute("data-tags") || "").split(",").map(x=>x.trim()).filter(Boolean);
+        openModal({title, desc, tags});
+      });
+    });
+    $("#mClose").addEventListener("click", closeModal);
+    overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeModal(); });
+
+    // ========== Command palette (Ctrl+K)
+    const cpOverlay = $("#cpOverlay");
+    const cpInput = $("#cpInput");
+    const cpList = $("#cpList");
+
+    const cmds = [
+      {name:"Giriş", hint:"intro", go:"#intro"},
+      {name:"Haqqımda", hint:"about timeline", go:"#about"},
+      {name:"Bacarıqlar", hint:"skills rings", go:"#skills"},
+      {name:"İşlər", hint:"case study", go:"#work"},
+      {name:"Əlaqə", hint:"contact form", go:"#contact"},
+    ];
+
+    function renderCmds(q=""){
+      const s = q.trim().toLowerCase();
+      cpList.innerHTML = "";
+      cmds
+        .filter(c => !s || (c.name.toLowerCase().includes(s) || c.hint.toLowerCase().includes(s)))
+        .forEach(c=>{
+          const item = document.createElement("div");
+          item.className = "cp-item";
+          item.innerHTML = `<b>${c.name}</b><small>${c.hint}</small>`;
+          item.addEventListener("click", ()=>{
+            closeCP();
+            document.querySelector(c.go).scrollIntoView({behavior:"smooth"});
+          });
+          cpList.appendChild(item);
+        });
+      if(!cpList.children.length){
+        const empty = document.createElement("div");
+        empty.className = "cp-item";
+        empty.innerHTML = `<b>Tapılmadı</b><small>Başqa söz yaz</small>`;
+        cpList.appendChild(empty);
+      }
+    }
+
+    function openCP(){
+      cpOverlay.classList.add("show");
+      renderCmds("");
+      setTimeout(()=>cpInput.focus(), 30);
+    }
+    function closeCP(){
+      cpOverlay.classList.remove("show");
+      cpInput.value = "";
+    }
+
+    $("#openCmd").addEventListener("click", openCP);
+    $("#cpClose").addEventListener("click", closeCP);
+    cpOverlay.addEventListener("click", (e)=>{ if(e.target === cpOverlay) closeCP(); });
+    cpInput.addEventListener("input", ()=> renderCmds(cpInput.value));
+
+    window.addEventListener("keydown", (e)=>{
+      const isK = (e.key.toLowerCase() === "k");
+      if((e.ctrlKey || e.metaKey) && isK){
+        e.preventDefault();
+        if(cpOverlay.classList.contains("show")) closeCP(); else openCP();
+      }
+      if(e.key === "Escape"){
+        if(overlay.classList.contains("show")) closeModal();
+        if(cpOverlay.classList.contains("show")) closeCP();
+      }
+    });
+
+    // ========== Starfield canvas (tam fərqli fon)
+    const canvas = $("#stars");
+    const ctx = canvas.getContext("2d");
+    let W, H, DPR;
+    function resize(){
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.width  = Math.floor(innerWidth  * DPR);
+      H = canvas.height = Math.floor(innerHeight * DPR);
+      canvas.style.width = innerWidth + "px";
+      canvas.style.height = innerHeight + "px";
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const stars = [];
+    const N = 140;
+    for(let i=0;i<N;i++){
+      stars.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        z: Math.random()*1 + 0.2,
+        r: Math.random()*1.2 + 0.2,
+        vx: (Math.random()-.5) * 0.10,
+        vy: (Math.random()-.5) * 0.10
+      });
+    }
+
+    let mx=0, my=0;
+    window.addEventListener("mousemove", (e)=>{
+      mx = (e.clientX / innerWidth - 0.5) * 2;
+      my = (e.clientY / innerHeight - 0.5) * 2;
+    });
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+
+      // vignette
+      const g = ctx.createRadialGradient(W*0.5, H*0.5, 10, W*0.5, H*0.5, Math.max(W,H)*0.55);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "rgba(0,0,0,0.62)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,W,H);
+
+      for(const s of stars){
+        s.x += (s.vx + mx*0.05) * DPR;
+        s.y += (s.vy + my*0.05) * DPR;
+
+        if(s.x<0) s.x=W;
+        if(s.x>W) s.x=0;
+        if(s.y<0) s.y=H;
+        if(s.y>H) s.y=0;
+
+        // star color blend using CSS vars (approx via fixed RGBA)
+        // (real-time reading CSS var in canvas is heavy; keep fast)
+        const alpha = 0.22 + s.z*0.35;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * DPR, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
